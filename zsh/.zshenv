@@ -10,5 +10,6 @@ if [[ "$(uname)" == "Darwin" ]]; then
   fi
 
   export PATH="$HOME/.cargo/bin:$PATH"
+  export PATH="$HOME/.dotfiles/bin:$PATH"
 fi
 . "$HOME/.cargo/env"

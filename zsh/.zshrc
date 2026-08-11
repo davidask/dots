@@ -25,7 +25,6 @@ fpath=(~/.grok/completions/zsh $fpath)
 source ${ZIM_HOME}/init.zsh
 
 # export PATH="$HOME/.dbt-env/bin:$PATH"
-export PATH="$HOME/.dotfiles/bin:$PATH"
 
 export EDITOR="hx"
 
@@ -82,6 +81,14 @@ sync-appearance() {
     fi
   fi
 }
+# OpenRouter key stored in ~/.codex/.openrouter_key
+alias gam="/Users/davidask/bin/gam7/gam"
+
+# GitHub token for MCP servers
+if command -v gh >/dev/null 2>&1; then export GITHUB_TOKEN="$(gh auth token)"; fi
+
 # >>> grok installer >>>
 export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -C
 # <<< grok installer <<<

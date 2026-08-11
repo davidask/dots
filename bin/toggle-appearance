@@ -23,3 +23,6 @@ else
   osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
   echo "Switched to dark mode."
 fi
+
+# Propagate the change to terminal tools.
+"$BIN_DIR/sync-appearance"

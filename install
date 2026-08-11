@@ -9,3 +9,6 @@ eval $(brew --prefix)/opt/fzf/install \
   --key-bindings \
   --completion \
   --no-update-rc
+
+echo "Installing codegraph..."
+curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh

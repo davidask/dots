@@ -1,0 +1,29 @@
+# Grok Build — GrokNight (default dark)
+# Colors from grok binary theme table (neutral black base + magenta accent)
+
+background = #0a0a0a
+foreground = #e1e1e1
+cursor-color = #bb9af7
+cursor-text = #0a0a0a
+selection-background = #3c3c41
+selection-foreground = #e1e1e1
+
+# normal
+palette = 0=#0a0a0a
+palette = 1=#f7768e
+palette = 2=#9ece6a
+palette = 3=#e0af68
+palette = 4=#7aa2f7
+palette = 5=#bb9af7
+palette = 6=#1abc9c
+palette = 7=#c8c8c8
+
+# bright
+palette = 8=#6c6c6c
+palette = 9=#f7768e
+palette = 10=#8bc34a
+palette = 11=#ffdb8d
+palette = 12=#7aa2f7
+palette = 13=#bb9af7
+palette = 14=#73daca
+palette = 15=#e1e1e1

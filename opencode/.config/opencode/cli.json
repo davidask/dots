@@ -1,0 +1,20 @@
+{
+  "theme": {
+    "name": "catppuccin"
+  },
+  "diffs": {
+    "wrap": "word",
+    "tree": false
+  },
+  "session": {
+    "sidebar": "auto",
+    "scrollbar": true,
+    "thinking": "show"
+  },
+  "animations": true,
+  "mouse": false,
+  "tabs": {
+    "layout": "vertical",
+    "scope": "cwd"
+  }
+}
