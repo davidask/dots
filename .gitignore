@@ -1,1 +1,5 @@
-packer_compiled.lua
+# Never commit secrets or runtime state. The config.toml tracked below is
+# the stow source for ~/.grok/config.toml; the private key and any other
+# ~/.grok files stay untracked (they live outside this repository).
+grok/.grok/*
+!grok/.grok/config.toml

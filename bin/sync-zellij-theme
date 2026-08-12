@@ -4,8 +4,8 @@ set -euo pipefail
 
 REPO_ROOT="${0:A:h}/.."
 ZELLIJ_CONFIG="${1:-$REPO_ROOT/zellij/.config/zellij/config.kdl}"
-DARK_THEME="catppuccin-mocha"
-LIGHT_THEME="catppuccin-latte"
+DARK_THEME="groknight"
+LIGHT_THEME="grokday"
 
 if [[ ! -f "$ZELLIJ_CONFIG" ]]; then
   echo "Zellij config not found: $ZELLIJ_CONFIG" >&2
@@ -20,11 +20,8 @@ fi
 sed -E -i '' "s|^[[:space:]]*theme[[:space:]]+\"[^\"]+\"|theme \"$theme\"|" "$ZELLIJ_CONFIG"
 grep -Eq '^[[:space:]]*theme[[:space:]]+"[^"]+"' "$ZELLIJ_CONFIG" || echo "theme \"$theme\"" >> "$ZELLIJ_CONFIG"
 
-# Push theme to running Zellij sessions
-action="set-light-theme"
-[[ "$theme" == "$DARK_THEME" ]] && action="set-dark-theme"
-while IFS= read -r session; do
-  ZELLIJ_SESSION_NAME="$session" zellij action "$action" 2>/dev/null || true
-done < <(zellij list-sessions -s 2>/dev/null)
+# Keep theme_dark / theme_light aligned for Zellij auto-switch.
+sed -E -i '' "s|^[[:space:]]*theme_dark[[:space:]]+\"[^\"]+\"|theme_dark \"$DARK_THEME\"|" "$ZELLIJ_CONFIG"
+sed -E -i '' "s|^[[:space:]]*theme_light[[:space:]]+\"[^\"]+\"|theme_light \"$LIGHT_THEME\"|" "$ZELLIJ_CONFIG"
 
 echo "Set Zellij theme to '$theme'."

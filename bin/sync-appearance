@@ -14,18 +14,21 @@ if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -qi '^Dark$'; then
   nvim_bg="dark"
 fi
 
-# Keep Zellij and Helix aligned with the current system mode.
+# Keep terminal tools aligned with the current system mode.
 "$BIN_DIR/sync-zellij-theme"
 "$BIN_DIR/sync-helix-theme"
 "$BIN_DIR/sync-bat-theme"
 "$BIN_DIR/sync-delta-theme"
+"$BIN_DIR/sync-grok-theme"
 
-# Broadcast new colorscheme to reachable Neovim RPC sockets.
+# Best-effort: set bg on Neovim RPC sockets under $TMPDIR only (fast).
 updated=0
-while IFS= read -r sock; do
-  nvim --server "$sock" --remote-expr "execute('set bg=$nvim_bg | colorscheme catppuccin | redraw!')" >/dev/null 2>&1 || continue
-  updated=$((updated + 1))
-done < <(find /tmp /private/tmp /var/folders -type s -name 'nvim.*' 2>/dev/null)
+if [[ -n "${TMPDIR:-}" && -d "$TMPDIR" ]]; then
+  while IFS= read -r sock; do
+    nvim --server "$sock" --remote-expr "execute('set bg=$nvim_bg | redraw!')" >/dev/null 2>&1 || continue
+    updated=$((updated + 1))
+  done < <(find "$TMPDIR" -maxdepth 2 -type s -name 'nvim.*' 2>/dev/null)
+fi
 
 if (( updated > 0 )); then
   echo "Updated $updated running Neovim instance(s)."

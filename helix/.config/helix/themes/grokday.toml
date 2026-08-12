@@ -1,0 +1,20 @@
+# GrokDay — Ghostty GrokDay palette as base16
+inherits = "base16_default_light"
+
+[palette]
+base00 = "#f6f6f6" # bg
+base01 = "#e6e6e6" # surface
+base02 = "#c0c0c0" # selection
+base03 = "#909090" # comment
+base04 = "#626262" # dark fg
+base05 = "#444444" # fg
+base06 = "#262626"
+base07 = "#262626"
+base08 = "#cd3048" # red
+base09 = "#a27612" # yellow
+base0A = "#c3691e" # bright yellow
+base0B = "#378e23" # green
+base0C = "#0a8e70" # cyan
+base0D = "#2f64d2" # blue
+base0E = "#7d4bc6" # magenta
+base0F = "#cd3048"

@@ -1,0 +1,20 @@
+# GrokNight — Ghostty GrokNight palette as base16
+inherits = "base16_default_dark"
+
+[palette]
+base00 = "#0a0a0a" # bg
+base01 = "#1a1a1a" # surface
+base02 = "#3c3c41" # selection
+base03 = "#6c6c6c" # comment
+base04 = "#c8c8c8" # dark fg
+base05 = "#e1e1e1" # fg
+base06 = "#e1e1e1"
+base07 = "#ffffff"
+base08 = "#f7768e" # red
+base09 = "#e0af68" # yellow
+base0A = "#ffdb8d" # bright yellow
+base0B = "#9ece6a" # green
+base0C = "#1abc9c" # cyan
+base0D = "#7aa2f7" # blue
+base0E = "#bb9af7" # magenta
+base0F = "#f7768e"

@@ -9,13 +9,16 @@ if [[ "$(uname)" != "Darwin" ]]; then
   exit 1
 fi
 
+# Prefer Grok auto mode before the OS flip so live sessions (if already on auto,
+# or after config reload) can follow the appearance change.
+"$BIN_DIR/sync-grok-theme" >/dev/null 2>&1 || true
+
 # AppleInterfaceStyle returns "Dark" only when dark mode is active.
 is_dark=false
 if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -qi '^Dark$'; then
   is_dark=true
 fi
 
-# Flip system appearance and capture the matching Neovim background value.
 if [[ "$is_dark" == true ]]; then
   osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false'
   echo "Switched to light mode."
@@ -24,5 +27,5 @@ else
   echo "Switched to dark mode."
 fi
 
-# Propagate the change to terminal tools.
+# Propagate the change to terminal tools (includes grok again + appearance poke).
 "$BIN_DIR/sync-appearance"

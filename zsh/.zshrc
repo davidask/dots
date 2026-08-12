@@ -81,9 +81,6 @@ sync-appearance() {
     fi
   fi
 }
-# OpenRouter key stored in ~/.codex/.openrouter_key
-alias gam="/Users/davidask/bin/gam7/gam"
-
 # GitHub token for MCP servers
 if command -v gh >/dev/null 2>&1; then export GITHUB_TOKEN="$(gh auth token)"; fi
 

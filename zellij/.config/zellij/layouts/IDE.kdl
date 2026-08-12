@@ -9,8 +9,8 @@ layout {
             focus true
         }
 
-        pane command="opencode" {
-            name "OpenCode"
+        pane command="grok" {
+            name "Grok"
             x "70%"
             y "0%"
             width "30%"

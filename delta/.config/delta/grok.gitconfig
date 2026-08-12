@@ -1,0 +1,52 @@
+# Grok Night/Day — chrome from Ghostty palette; syntax inherits terminal (ansi)
+[delta "groknight"]
+	blame-palette = "#0a0a0a #1a1a1a #3c3c41 #6c6c6c #c8c8c8"
+	commit-decoration-style = "#6c6c6c" bold box ul
+	dark = true
+	file-decoration-style = "#6c6c6c"
+	file-style = "#e1e1e1"
+	hunk-header-decoration-style = "#6c6c6c" box ul
+	hunk-header-file-style = bold
+	hunk-header-line-number-style = bold "#c8c8c8"
+	hunk-header-style = file line-number syntax
+	line-numbers-left-style = "#6c6c6c"
+	line-numbers-minus-style = bold "#f7768e"
+	line-numbers-plus-style = bold "#9ece6a"
+	line-numbers-right-style = "#6c6c6c"
+	line-numbers-zero-style = "#6c6c6c"
+	minus-emph-style = bold syntax "#5a3038"
+	minus-style = syntax "#3a2028"
+	plus-emph-style = bold syntax "#3a4a30"
+	plus-style = syntax "#2a3228"
+	map-styles = \
+		bold purple => syntax "#4a3a5a", \
+		bold blue => syntax "#303a52", \
+		bold cyan => syntax "#2a3a38", \
+		bold yellow => syntax "#4a4030"
+	syntax-theme = ansi
+
+[delta "grokday"]
+	blame-palette = "#f5f5f5 #e8e8e8 #b9b9be #767676 #626262"
+	commit-decoration-style = "#767676" bold box ul
+	light = true
+	file-decoration-style = "#767676"
+	file-style = "#262626"
+	hunk-header-decoration-style = "#767676" box ul
+	hunk-header-file-style = bold
+	hunk-header-line-number-style = bold "#626262"
+	hunk-header-style = file line-number syntax
+	line-numbers-left-style = "#767676"
+	line-numbers-minus-style = bold "#cd3048"
+	line-numbers-plus-style = bold "#378e23"
+	line-numbers-right-style = "#767676"
+	line-numbers-zero-style = "#767676"
+	minus-emph-style = bold syntax "#e8b0b8"
+	minus-style = syntax "#f0d0d4"
+	plus-emph-style = bold syntax "#b8d8b0"
+	plus-style = syntax "#d0e4cc"
+	map-styles = \
+		bold purple => syntax "#d4c4e8", \
+		bold blue => syntax "#c0cce8", \
+		bold cyan => syntax "#b8d8d0", \
+		bold yellow => syntax "#e8dcc0"
+	syntax-theme = ansi

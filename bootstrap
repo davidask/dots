@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-STOW_FOLDERS="zsh,git,curl,brew,starship,ghostty,helix,zellij,swiftformat,opencode,claude,codex,bat,delta,launchd,direnv"
+STOW_FOLDERS="zsh,git,curl,brew,starship,ghostty,helix,zellij,swiftformat,claude,bat,delta,launchd,direnv,grok"
 
 stow -t ~ stow
 
