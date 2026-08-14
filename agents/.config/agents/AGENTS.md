@@ -13,7 +13,7 @@
 - Prefer `fd` over `find` for file searches.
 
 ## Writing Code
-- **No indirection** — helpers, wrappers, and unnecessary abstractions split logic and hide intent. Do not extract. Duplicate code inline instead.
+- **Hate indirection that earns nothing** — flat same-file helpers, inline `const foo = () => …` wrappers, and non-exported same-file type declarations/one-off interfaces that exist only to name a single use site. Delete them: inline the body, inline the type. Indirection is only worth keeping when it repeats across sites, crosses module boundaries, or carries judgment that would otherwise be duplicated — a shared domain type, an exported util used in several files, an abstraction that outlives one caller. When in doubt, inline; keep the version that stores real shared meaning, not the version that just adds a name.
 - **No literal copies** — never copy literal values (especially enums, strings, or constants). Reuse the source of truth directly; maximize type safety and referencability.
 - **Explicit over implicit** — explicit returns, type annotations, and named params preferred over shorthand/assumed behavior.
 - **Early returns** — flatten nesting; no `else` after `return`.
