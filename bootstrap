@@ -39,7 +39,10 @@ stow -t "$HOME" stow
 IFS=','
 for folder in $STOW_FOLDERS; do
     echo "Stowing $folder"
-    stow --restow -vvv "$folder"
+    # --adopt: on a fresh machine a dotfile may already exist as a real
+    # file (e.g. ~/.zshrc from a default shell init). Adopt moves it into
+    # the package and links the managed copy instead of aborting.
+    stow --restow --adopt -vvv "$folder"
 done
 unset IFS
 
