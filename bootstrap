@@ -1,13 +1,14 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env sh
 
 STOW_FOLDERS="zsh,git,curl,brew,starship,ghostty,helix,zellij,swiftformat,claude,bat,delta,launchd,direnv,grok"
 
-stow -t ~ stow
+stow -t "$HOME" stow
 
-for folder in $(echo $STOW_FOLDERS | sed "s/,/ /g")
-do
+IFS=','
+for folder in $STOW_FOLDERS; do
     echo "Stowing $folder"
-    stow --restow -vvv $folder
+    stow --restow -vvv "$folder"
 done
+unset IFS
 
 echo "Done."
