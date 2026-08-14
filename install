@@ -1,13 +1,19 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env sh
+set -eu
+
+if [ ! -f "$HOME/.Brewfile" ]; then
+  echo "~/.Brewfile not found; run ./bootstrap first, or point brew at repo:"
+  echo "  brew bundle --file $HOME/.dotfiles/brew/.Brewfile --quiet --zap"
+  exit 1
+fi
 
 echo "Brewing..."
-brew bundle --file ~/.Brewfile --quiet --zap
+brew bundle --file "$HOME/.Brewfile" --quiet --zap
 
-eval $(brew --prefix)/opt/fzf/install \
-  --no-bash \
-  --no-fish \
-  --key-bindings \
-  --completion \
+echo "Installing fzf key bindings and completions..."
+"$(brew --prefix)/opt/fzf/install" \
+  --no-bash --no-fish \
+  --key-bindings --completion \
   --no-update-rc
 
 echo "Installing codegraph..."

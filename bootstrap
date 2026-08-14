@@ -1,5 +1,37 @@
 #!/usr/bin/env sh
+set -eu
 
+OS="$(uname -s)"
+
+# 1. macOS Command Line Tools
+if [ "$OS" = "Darwin" ] && ! xcode-select -p >/dev/null 2>&1; then
+  echo "Installing Command Line Tools..."
+  xcode-select --install
+  echo "Re-run ./bootstrap after tools finish installing."
+  exit 0
+fi
+
+# 2. Homebrew (same installer both OSes)
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Installing Homebrew..."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  # Apple Silicon + Linuxbrew locations; prepend so `brew` resolves
+  for prefix in /opt/homebrew/bin /home/linuxbrew/.linuxbrew/bin "$HOME/.linuxbrew/bin"; do
+    if [ -x "$prefix/brew" ]; then
+      PATH="$prefix:$PATH"
+      export PATH
+      break
+    fi
+  done
+fi
+
+# 3. stow (toolchain; not via Brewfile because bootstrap must not require install)
+if ! command -v stow >/dev/null 2>&1; then
+  echo "Installing GNU stow (minimum toolchain)..."
+  brew install stow
+fi
+
+# 4. Dotfiles
 STOW_FOLDERS="zsh,git,curl,brew,starship,ghostty,helix,zellij,swiftformat,claude,bat,delta,launchd,direnv,grok"
 
 stow -t "$HOME" stow
@@ -11,4 +43,5 @@ for folder in $STOW_FOLDERS; do
 done
 unset IFS
 
-echo "Done."
+echo
+echo "Dotfiles linked. Run ./install to sync Homebrew dependencies."

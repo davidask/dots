@@ -3,8 +3,8 @@
 This repository uses [GNU Stow](https://www.gnu.org/software/stow/) to manage dotfiles.
 
 ## Management & Setup
-- **Bootstrap**: Run `./bootstrap` to link or restow all components. NEVER manually symlink files.
-- **Dependencies**: Run `./install` to sync Homebrew dependencies.
+- **Bootstrap**: Run `./bootstrap` on macOS (ensures Command Line Tools + Homebrew) or Linux (ensures Linuxbrew) plus `stow`, then links/restows all components. NEVER manually symlink files.
+- **Dependencies**: Run `./install` after `./bootstrap` to sync Homebrew dependencies (needs `~/.Brewfile`, which `bootstrap` links).
 - **Brewfile**: When installing anything via Homebrew, ask the user if it should be added to `brew/.Brewfile`.
 - **Grok Build**: Stow package `grok` → `~/.grok/config.toml` (settings only). Never stow `auth.json`, credentials, or sessions. Theme sync via `bin/sync-grok-theme` (keeps `theme = "auto"`).
 
