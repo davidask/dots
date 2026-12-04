@@ -14,7 +14,7 @@ Clone the repo to `~/.dotfiles`, then:
 - **Brewfile**: When installing anything via Homebrew, ask the user if it should be added to `brew/.Brewfile`.
 - **Agents**: Package `agents` is `~/.config/agents`. Global instructions are `~/.config/agents/AGENTS.md`. Package `claude` points `~/.claude/CLAUDE.md` and `~/.claude/skills` at that tree. Claude Code reads skills from `~/.claude/skills`.
 - **Third-party skills**: Install with `npx skills add <owner/repo> --skill <name> -g -y --copy -a universal`. Copy the new directory from `~/.agents/skills/` into `agents/.config/agents/skills/`, then run `stow --restow agents`. Homemade skills are written in that same directory. Leave employer skills untracked: `bin/link-synced-claude-skills` refreshes their local links, and `.gitignore` keeps the bodies out of the public repo.
-- **OpenCode**: Installed on the machine, not by this repo. `~/.config/opencode` stays local files.
+- **OpenCode**: Package `opencode` links `~/.config/opencode` (`cli.json` and `themes/grok.json`). The app itself is installed on the machine.
 - **Scripts**: `bin/` is on `PATH` via `.zshenv` as `~/.dotfiles/bin`. It is not a stow package.
 
 ## Worktrees

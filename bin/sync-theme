@@ -129,7 +129,13 @@ target_maki() {
     write_eq theme "$theme"
 }
 
-ALL=(bat delta helix nvim maki claude)
+# One theme file (themes/grok.json) carries both modes; cli.json picks which.
+target_opencode() {
+  each_file "$REPO_ROOT/opencode/.config/opencode/cli.json" "$HOME/.config/opencode/cli.json" \
+    write_json theme.mode "$(pick dark light)"
+}
+
+ALL=(bat delta helix nvim maki opencode claude)
 
 targets=("$@")
 (( ${#targets} == 0 )) && targets=("${ALL[@]}")
