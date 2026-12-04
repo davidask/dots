@@ -5,7 +5,7 @@
       "browse": {
         "type": "local",
         "command": [
-          "{env:HOME}/.local/bin/browse",
+          "{env:HOME}/.local/bin/browse-mcp",
           "mcp"
         ],
         "cwd": "{env:HOME}",

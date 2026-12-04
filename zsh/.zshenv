@@ -32,6 +32,11 @@ if [[ "$(uname)" == "Darwin" ]]; then
     fi
   fi
 fi
+
+# Per-user OpenCode Browse relay port (two macOS users on one computer).
+if [[ -f $HOME/.opencode/env ]]; then
+  source $HOME/.opencode/env
+fi
 . "$HOME/.cargo/env"
 
 # GitHub MCP (maki expands ${GITHUB_TOKEN} in mcp.toml headers).
