@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Idempotent dotfiles sync: pull, relink, then run rex/setup.sh.
+# Idempotent dotfiles sync: pull, relink, then run package setup scripts.
 # Never overwrites uncommitted changes in the clone. No sudo.
 set -eu
 
@@ -149,6 +149,16 @@ if [ -x "$DOTS/rex/setup.sh" ]; then
     log "rex/setup.sh finished"
   else
     log "rex/setup.sh exited $?; sync of dotfiles still succeeded"
+  fi
+fi
+
+if [ -x "$DOTS/opencode/setup.sh" ]; then
+  log "running opencode/setup.sh"
+  # A missing download should not fail the rest of the sync.
+  if sh "$DOTS/opencode/setup.sh" >> "$LOG" 2>&1; then
+    log "opencode/setup.sh finished"
+  else
+    log "opencode/setup.sh exited $?; sync of dotfiles still succeeded"
   fi
 fi
 
