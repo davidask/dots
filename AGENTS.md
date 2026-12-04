@@ -2,12 +2,20 @@
 
 This repository uses [GNU Stow](https://www.gnu.org/software/stow/) to manage dotfiles.
 
-## Management & Setup
-- **Bootstrap**: Run `./bootstrap` on macOS (ensures Command Line Tools + Homebrew) or Linux (ensures Linuxbrew) plus `stow`, then links/restows all components. NEVER manually symlink files.
-- **Dependencies**: Run `./install` after `./bootstrap` to sync Homebrew dependencies (needs `~/.Brewfile`, which `bootstrap` links).
+## Setup
+Clone the repo to `~/.dotfiles`, then:
+
+1. Run `./bootstrap`. It installs the Command Line Tools on macOS, Homebrew on macOS or Linux, and `stow`, then restows every package. The package list is `STOW_FOLDERS` in `bootstrap`. Done when those packages are linked under `$HOME`.
+2. Run `./install`. It runs `brew bundle` against `~/.Brewfile` (linked by bootstrap), then installs the fzf bindings, codegraph, and fx. Done when `brew bundle` exits 0.
+
+`./bootstrap` is the one command that passes `--adopt`, and only so a fresh machine can take an existing file such as `~/.zshrc` into the package. Link with stow. After that first run, restow without `--adopt`.
+
+## Management
 - **Brewfile**: When installing anything via Homebrew, ask the user if it should be added to `brew/.Brewfile`.
-- **Agents**: Claude Code is the harness. Stow package `claude` → `~/.claude/{CLAUDE.md,skills}`, both symlinks into the shared `agents` package. Shared skills and global instructions live in package `agents` → `~/AGENTS.md` plus `~/.config/agents/skills`; `~/.claude/skills` is the path Claude Code reads them from.
-- **Third-party skills**: Install with `npx skills add <owner/repo> --skill <name> -g -y --copy -a universal`. Do not hand-copy `SKILL.md` and do not use `--agent '*'` (it scatters copies outside the Stow tree). `-a universal` writes to `~/.agents/skills/`, which is outside the Stow tree, so move the new skill directory to `agents/.config/agents/skills/` and then run `stow --restow agents`. Homemade skills are written in that same directory.
+- **Agents**: Package `agents` is `~/.config/agents`. Global instructions are `~/.config/agents/AGENTS.md`. Package `claude` points `~/.claude/CLAUDE.md` and `~/.claude/skills` at that tree. Claude Code reads skills from `~/.claude/skills`.
+- **Third-party skills**: Install with `npx skills add <owner/repo> --skill <name> -g -y --copy -a universal`. Copy the new directory from `~/.agents/skills/` into `agents/.config/agents/skills/`, then run `stow --restow agents`. Homemade skills are written in that same directory. Leave employer skills untracked: `bin/link-synced-claude-skills` refreshes their local links, and `.gitignore` keeps the bodies out of the public repo.
+- **OpenCode**: Installed on the machine, not by this repo. `~/.config/opencode` stays local files.
+- **Scripts**: `bin/` is on `PATH` via `.zshenv` as `~/.dotfiles/bin`. It is not a stow package.
 
 ## Worktrees
 - **Lifecycle**: worktrunk (`wt`) manages worktrees, one per branch, as siblings of the repo at `<repo>.<branch>`; its config is `worktrunk/.config/worktrunk/config.toml`. The main worktree (the original checkout) stays on `master`; `wt` creates linked worktrees.
