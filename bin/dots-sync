@@ -1,0 +1,155 @@
+#!/usr/bin/env sh
+# Idempotent dotfiles sync: pull, relink, then run rex/setup.sh.
+# Never overwrites uncommitted changes in the clone. No sudo.
+set -eu
+
+LOG="${HOME}/.dots-sync.log"
+DOTS="${HOME}/dots"
+DOTFILES_LINK="${HOME}/.dotfiles"
+STAMP="$(date +%Y-%m-%d)"
+BACKUP="${HOME}/.dotfiles-backup/${STAMP}"
+
+log() {
+  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"
+}
+
+# Prefer ~/dots. If this machine still has the clone at ~/.dotfiles (a real
+# repo, not a symlink), move it to ~/dots and point ~/.dotfiles at it.
+migrate_clone() {
+  if [ -d "$DOTS/.git" ]; then
+    return 0
+  fi
+  if [ -d "$DOTFILES_LINK/.git" ] && [ ! -L "$DOTFILES_LINK" ]; then
+    log "moving $DOTFILES_LINK -> $DOTS"
+    mv "$DOTFILES_LINK" "$DOTS"
+  fi
+}
+
+ensure_dotfiles_link() {
+  if [ -L "$DOTFILES_LINK" ] && [ "$(realpath "$DOTFILES_LINK")" = "$(realpath "$DOTS")" ]; then
+    return 0
+  fi
+  if [ -e "$DOTFILES_LINK" ] || [ -L "$DOTFILES_LINK" ]; then
+    log "unexpected ~/.dotfiles; leaving it alone: $(ls -ld "$DOTFILES_LINK")"
+    return 1
+  fi
+  ln -s "$DOTS" "$DOTFILES_LINK"
+  log "linked $DOTFILES_LINK -> $DOTS"
+}
+
+already_linked() {
+  [ -L "$2" ] && [ "$(realpath "$2" 2>/dev/null || true)" = "$(realpath "$1")" ]
+}
+
+link_one() {
+  src=$1
+  dest=$2
+  if [ ! -e "$src" ]; then
+    log "skip (missing source) $src"
+    return 0
+  fi
+  if already_linked "$src" "$dest"; then
+    log "ok $dest"
+    return 0
+  fi
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    rel=${dest#"$HOME"/}
+    mkdir -p "$BACKUP/$(dirname "$rel")"
+    mv "$dest" "$BACKUP/$rel"
+    log "backed up $dest -> $BACKUP/$rel"
+  fi
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$src" "$dest"
+  log "linked $dest -> $src"
+}
+
+relink() {
+  link_one "$DOTS/zsh/.zprofile" "$HOME/.zprofile"
+  link_one "$DOTS/zsh/.zshenv" "$HOME/.zshenv"
+  link_one "$DOTS/zsh/.zshrc" "$HOME/.zshrc"
+  link_one "$DOTS/zsh/.zimrc" "$HOME/.zimrc"
+  link_one "$DOTS/git/.gitignore" "$HOME/.gitignore"
+  link_one "$DOTS/nvim/.config/nvim" "$HOME/.config/nvim"
+  link_one "$DOTS/helix/.config/helix" "$HOME/.config/helix"
+  link_one "$DOTS/starship/.config/starship.toml" "$HOME/.config/starship.toml"
+  link_one "$DOTS/delta/.config/delta" "$HOME/.config/delta"
+  link_one "$DOTS/direnv/.config/direnv" "$HOME/.config/direnv"
+  link_one "$DOTS/bat/.config/bat" "$HOME/.config/bat"
+  link_one "$DOTS/brew/.Brewfile" "$HOME/.Brewfile"
+  link_one "$DOTS/curl/.curlrc" "$HOME/.curlrc"
+  link_one "$DOTS/ghostty/.config/ghostty" "$HOME/.config/ghostty"
+  link_one "$DOTS/fx/.fx" "$HOME/.fx"
+  link_one "$DOTS/swiftformat/.swiftformat" "$HOME/.swiftformat"
+  link_one "$DOTS/worktrunk/.config/worktrunk" "$HOME/.config/worktrunk"
+  link_one "$DOTS/opencode/.config/opencode" "$HOME/.config/opencode"
+
+  # Repo gitconfig via XDG. Keep a dbt identity override if one is present.
+  if [ -f "$HOME/.config/git/config" ] && [ ! -L "$HOME/.config/git" ] && \
+     grep -q 'david.ask@dbt.se' "$HOME/.config/git/config" 2>/dev/null; then
+    log "kept dbt git identity override at $HOME/.config/git/config"
+  else
+    link_one "$DOTS/git/.config/git" "$HOME/.config/git"
+    if [ -f "$HOME/.gitconfig" ] && [ ! -L "$HOME/.gitconfig" ]; then
+      rel=".gitconfig"
+      mkdir -p "$BACKUP"
+      mv "$HOME/.gitconfig" "$BACKUP/$rel"
+      log "backed up $HOME/.gitconfig -> $BACKUP/$rel (using ~/.config/git now)"
+    fi
+  fi
+}
+
+install_self() {
+  # A stable entry point for the routine, outside the clone path questions.
+  src="$DOTS/bin/dots-sync"
+  dest="$HOME/dots-sync.sh"
+  if [ -e "$src" ]; then
+    if already_linked "$src" "$dest"; then
+      return 0
+    fi
+    # Replace a previous copy with a symlink into the repo.
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      rm -f "$dest"
+    fi
+    ln -s "$src" "$dest"
+    log "linked $dest -> $src"
+  fi
+}
+
+migrate_clone
+
+if [ ! -d "$DOTS/.git" ]; then
+  log "error: no clone at $DOTS"
+  exit 1
+fi
+
+if [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
+  log "abort: uncommitted changes in $DOTS"
+  git -C "$DOTS" status --porcelain | tee -a "$LOG"
+  exit 1
+fi
+
+ensure_dotfiles_link || {
+  log "error: could not link ~/.dotfiles -> $DOTS"
+  exit 1
+}
+
+log "pulling $DOTS"
+if ! git -C "$DOTS" pull --ff-only; then
+  log "error: git pull --ff-only failed"
+  exit 1
+fi
+
+relink
+install_self
+
+if [ -x "$DOTS/rex/setup.sh" ]; then
+  log "running rex/setup.sh"
+  # Do not let a pending Rex server fail the rest of the sync.
+  if sh "$DOTS/rex/setup.sh" >> "$LOG" 2>&1; then
+    log "rex/setup.sh finished"
+  else
+    log "rex/setup.sh exited $?; sync of dotfiles still succeeded"
+  fi
+fi
+
+log "dots-sync done"
