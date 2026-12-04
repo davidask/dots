@@ -14,10 +14,6 @@ if [[ "$(uname)" == "Darwin" ]]; then
 
   export PATH="$HOME/.dotfiles/bin:$PATH"
 
-  # macOS $TMPDIR is long; zellij's default socket path then passes the
-  # 103-byte limit on long session names (worktree branch names).
-  export ZELLIJ_SOCKET_DIR="/tmp/zellij-$UID"
-
   # Activate fnm in all zsh shells (interactive and non-interactive/agent),
   # so the `.node-version` file is respected ahead of Homebrew's node.
   # This is the only `fnm env` in the startup files: each eval makes a new

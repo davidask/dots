@@ -11,12 +11,10 @@ This repository uses [GNU Stow](https://www.gnu.org/software/stow/) to manage do
 
 ## Worktrees
 - **Lifecycle**: worktrunk (`wt`) manages worktrees, one per branch, as siblings of the repo at `<repo>.<branch>`; its config is `worktrunk/.config/worktrunk/config.toml`. The main worktree (the original checkout) stays on `master`; `wt` creates linked worktrees.
-- **zellij**: plain `zellij` attaches to the default session `home`, creating it when missing (`session_name` and `attach_to_session` in `config.kdl`). Every other session is named for the work in it, not the worktree; the `zellij-sessions` skill renames it. zellij keeps its built-in layouts; no custom layouts are managed here.
 
 ## Constraints
 - **Path Resolution**: Files in the repo are often nested (e.g., `helix/.config/helix/config.toml` is linked to `~/.config/helix/config.toml`). Always check target paths relative to `$HOME`.
 - **Themes**: `bin/sync-theme [target...]` writes every tool's theme for the current macOS appearance; `bin/sync-appearance` is the wrapper the launchd agents and `toggle-appearance` call.
-- **zellij owns `config.kdl`**: zellij rewrites `~/.config/zellij/config.kdl` itself and leaves it read-only, so `chmod u+w` before editing it. `sync-theme` does this.
 - **Scripts**: Prefer binary scripts in `bin/` for specialized tasks over manual tool execution.
 - **Git**: Never commit autonomously; always ask the user for confirmation before performing git commit operations.
 - **Restow after edits**: After editing any stowed file, run `stow --restow <package>` (from the repo root) to relink it into `$HOME`. Do not `--adopt` — it folds the live `~` file (which may hold tool-local rewrites) back into the repo.

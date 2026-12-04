@@ -47,23 +47,7 @@
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/zellij-attention clear",
-            "async": true
-          },
-          {
-            "type": "command",
             "command": "~/.claude/hooks/nvim-edits"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/zellij-attention clear",
-            "async": true
           }
         ]
       }
@@ -71,11 +55,6 @@
     "Notification": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/zellij-attention set",
-            "async": true
-          },
           {
             "type": "command",
             "command": "~/.claude-bridge/notify-hook.sh",
@@ -87,11 +66,6 @@
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/zellij-attention set",
-            "async": true
-          },
           {
             "type": "command",
             "command": "~/.claude-bridge/notify-hook.sh",

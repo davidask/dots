@@ -61,18 +61,6 @@ return {
           vim.cmd.tabonly()
         end,
       })
-      -- A background zellij session starts small, which squeezes the panel, and its fixed width then
-      -- keeps it squeezed once the session is attached at full size.
-      vim.api.nvim_create_autocmd("VimResized", {
-        callback = function()
-          local view = package.loaded["diffview.lib"] and require("diffview.lib").get_current_view()
-          if not view or not view.panel then
-            return
-          end
-          view.panel:resize()
-          vim.cmd.wincmd("=")
-        end,
-      })
     end,
     keys = {
       { "<leader>gv", branch_diff, desc = "Branch diff (Diffview)" },

@@ -8,7 +8,7 @@ set -euo pipefail
 # needs.
 #
 #   ./bin/sync-theme                 # every target
-#   ./bin/sync-theme helix zellij    # only those
+#   ./bin/sync-theme helix nvim      # only those
 
 BIN_DIR="${0:A:h}"
 REPO_ROOT="${BIN_DIR}/.."
@@ -35,12 +35,6 @@ write_eq() { # key = "value"
   local file="$1" key="$2" value="$3"
   sed -E -i '' "s|^([[:space:]]*)${key}[[:space:]]*=.*|\1${key} = \"${value}\"|" "$file"
   grep -Eq "^[[:space:]]*${key}[[:space:]]*=" "$file" || printf '%s = "%s"\n' "$key" "$value" >> "$file"
-}
-
-write_kdl() { # key "value"
-  local file="$1" key="$2" value="$3"
-  sed -E -i '' "s|^([[:space:]]*)${key}[[:space:]]+\"[^\"]+\"|\1${key} \"${value}\"|" "$file"
-  grep -Eq "^[[:space:]]*${key}[[:space:]]+\"[^\"]+\"" "$file" || printf '%s "%s"\n' "$key" "$value" >> "$file"
 }
 
 write_git() { # git config KEY VALUE
@@ -108,37 +102,6 @@ target_nvim() {
   if (( updated > 0 )); then echo "Set background=${value} in $updated Neovim instance(s)."; fi
 }
 
-target_zellij() {
-  local repo="$REPO_ROOT/zellij/.config/zellij/config.kdl"
-  local live="$HOME/.config/zellij/config.kdl"
-  local f
-  for f in "$repo" "$live"; do
-    [[ -f "$f" ]] || continue
-    # zellij autogenerates this file and leaves it read-only, which breaks sed.
-    chmod u+w "$f" 2>/dev/null || true
-    write_kdl "$f" theme "$(pick "$DARK" "$LIGHT")"
-    write_kdl "$f" theme_dark "$DARK"
-    write_kdl "$f" theme_light "$LIGHT"
-  done
-
-  # Live-apply to running sessions. Bound every call so a wedged server cannot
-  # hang the sync, and skip resurrect-only sessions, which block indefinitely.
-  local action="set-light-theme"
-  [[ "$appearance" == dark ]] && action="set-dark-theme"
-  local sessions exited sess updated=0
-  if command -v zellij >/dev/null 2>&1; then
-    sessions="$(run_with_timeout 5 zellij list-sessions -s 2>/dev/null || true)"
-    exited="$(run_with_timeout 5 zellij list-sessions 2>/dev/null | sed -E 's/\x1B\[[0-9;]*m//g' || true)"
-    while IFS= read -r sess; do
-      [[ -z "$sess" ]] && continue
-      printf '%s\n' "$exited" | grep -q "^${sess} .*EXITED" && continue
-      run_with_timeout 5 env ZELLIJ_SESSION_NAME="$sess" zellij action "$action" >/dev/null 2>&1 \
-        && updated=$((updated + 1))
-    done < <(printf '%s\n' "$sessions")
-  fi
-  if (( updated > 0 )); then echo "Applied '$action' to $updated running Zellij session(s)."; fi
-}
-
 target_claude() {
   # Claude Code has no live-reload hook for settings.json (no signal, no CLI
   # command); an already-running session keeps its theme until the next
@@ -166,13 +129,7 @@ target_maki() {
     write_eq theme "$theme"
 }
 
-# One theme file (themes/grok.json) carries both modes; cli.json picks which.
-target_opencode() {
-  each_file "$REPO_ROOT/opencode/.config/opencode/cli.json" "$HOME/.config/opencode/cli.json" \
-    write_json theme.mode "$(pick dark light)"
-}
-
-ALL=(bat delta helix nvim zellij maki opencode claude)
+ALL=(bat delta helix nvim maki claude)
 
 targets=("$@")
 (( ${#targets} == 0 )) && targets=("${ALL[@]}")

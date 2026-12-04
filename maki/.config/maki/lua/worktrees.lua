@@ -1,7 +1,7 @@
 -- Worktree listing for maki, straight from `git worktree list --porcelain`.
 --
 -- Read-only by design. Nothing here moves maki: its directory is the directory
--- of the zellij pane it runs in, so entering another worktree is shell work
+-- of the shell it runs in, so entering another worktree is shell work
 -- the model runs.
 
 local TIMEOUT_MS = 15000
