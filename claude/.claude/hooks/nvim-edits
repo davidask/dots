@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Tells Claude which files this project's session saved in Neovim since its last prompt. Neovim
+# appends each saved path to the queue (nvim/.config/nvim/lua/config/autocmds.lua). Paths outside
+# this project stay queued for the session in their own project.
+set -euo pipefail
+
+queue="${XDG_STATE_HOME:-$HOME/.local/state}/nvim/edited-files.txt"
+consuming="$queue.consuming.$$"
+
+# Move the queue aside first, so a save that lands during this hook starts a fresh queue.
+mv "$queue" "$consuming" 2>/dev/null || exit 0
+trap 'rm -f "$consuming"' EXIT
+
+project="${CLAUDE_PROJECT_DIR:-$PWD}/"
+mine=()
+while IFS= read -r path; do
+  if [[ "$path" == "$project"* ]]; then
+    mine+=("$path")
+  else
+    printf '%s\n' "$path" >>"$queue"
+  fi
+done <"$consuming"
+
+(( ${#mine[@]} )) || exit 0
+printf 'Files saved in Neovim since your last prompt. The user may have changed them, so re-read before editing:\n'
+printf -- '- %s\n' "${mine[@]}" | sort -u

@@ -1,1 +1,17 @@
+zmodule environment
+zmodule git
+zmodule input
+zmodule termtitle
+zmodule utility
+
+# Prompt theme, git-info and duration-info are deliberately absent: starship
+# owns the prompt. Declared here so `zimfw build` reproduces init.zsh instead
+# of silently loading whatever an older init.zsh still references.
+
+zmodule zsh-users/zsh-completions --fpath src
 zmodule completion
+
+# Must follow completion.
+zmodule zsh-users/zsh-syntax-highlighting
+zmodule zsh-users/zsh-history-substring-search
+zmodule zsh-users/zsh-autosuggestions

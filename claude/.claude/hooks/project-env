@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Gives the Bash tool the environment an interactive shell gets in the project: the Node version
+# pinned in .node-version, and what direnv loads from .envrc. The Bash tool runs no prompt hook, so
+# neither fnm's cd hook nor direnv's prompt hook ever fires there on its own.
+set -euo pipefail
+
+[[ -n "${CLAUDE_ENV_FILE:-}" ]] || exit 0
+cd "${CLAUDE_PROJECT_DIR:-$PWD}"
+
+if [[ -f .node-version ]] && command -v fnm >/dev/null; then
+	node_bin_dir="$(fnm exec --using "$(<.node-version)" bash -c 'dirname "$(command -v node)"')"
+	export PATH="$node_bin_dir:$PATH"
+	printf 'export PATH=%q\n' "$PATH" >>"$CLAUDE_ENV_FILE"
+fi
+
+if [[ -f .envrc ]] && command -v direnv >/dev/null; then
+	direnv export bash >>"$CLAUDE_ENV_FILE"
+fi

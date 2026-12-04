@@ -89,14 +89,6 @@
 	attributesfile = ~/.gitattributes
 	pager = delta
 
-[include]
-	path = ~/.config/delta/catppuccin.gitconfig
-	path = ~/.config/delta/grok.gitconfig
-
-[delta]
-	navigate = true
-	side-by-side = true
-
 	# Treat spaces before tabs and all kinds of trailing whitespace as an error.
 
 	# [default] trailing-space: looks for spaces at the end of a line
@@ -114,6 +106,13 @@
 	# Speed up commands involving untracked files such as `git status`.
 	# https://git-scm.com/docs/git-update-index#_untracked_cache
 	untrackedCache = true
+
+[include]
+	path = ~/.config/delta/grok.gitconfig
+
+[delta]
+	navigate = true
+	side-by-side = true
 	features = grokday
 
 [color]
@@ -186,8 +185,5 @@
 	defaultBranch = master
 [credential]
 	helper = store
-[include]
-	path = ~/.config/delta/catppuccin.gitconfig
-	path = ~/.config/delta/grok.gitconfig
 [checkout]
 	defaultRemote = origin

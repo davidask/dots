@@ -1,0 +1,145 @@
+{
+  "cleanupPeriodDays": 7,
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "Bash(gh pr create *)",
+      "Bash(rtk gh pr create *)",
+      "mcp__codegraph__*",
+      "mcp__chrome-devtools__*",
+      "mcp__github__add_reply_to_pull_request_comment",
+      "mcp__github__merge_pull_request"
+    ],
+    "deny": [
+      "Bash(sudo *)"
+    ],
+    "ask": [
+      "Bash(git reset --hard*)",
+      "Bash(rtk git reset --hard*)"
+    ],
+    "defaultMode": "auto"
+  },
+  "model": "sonnet",
+  "enableAllProjectMcpServers": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook claude"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codegraph prompt-hook"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/zellij-attention clear",
+            "async": true
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/nvim-edits"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/zellij-attention clear",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/zellij-attention set",
+            "async": true
+          },
+          {
+            "type": "command",
+            "command": "~/.claude-bridge/notify-hook.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/zellij-attention set",
+            "async": true
+          },
+          {
+            "type": "command",
+            "command": "~/.claude-bridge/notify-hook.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/project-env",
+            "timeout": 30,
+            "statusMessage": "Loading project environment"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "spinnerTipsEnabled": false,
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": [
+      "Thinking"
+    ]
+  },
+  "modelSettings": {
+    "claude-sonnet-5": {
+      "effortLevel": "medium"
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": 300000
+    }
+  },
+  "advisorModel": "opus",
+  "tui": "default",
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "custom:grokday"
+}

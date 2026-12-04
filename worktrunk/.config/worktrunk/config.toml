@@ -1,6 +1,19 @@
-# Managed by GNU Stow
-
-worktree-path = "{{ repo_path }}/../{{ repo }}.{{ branch | sanitize }}"
+# Worktrunk user config: worktrunk/.config/worktrunk/config.toml -> ~/.config/worktrunk/config.toml
 
 [step.copy-ignored]
-exclude = [".cache/", ".turbo/"]
+# The codegraph index is large and inherits the primary worktree's graph, so
+# keep it out of the copy; the post-start hook builds a fresh one.
+exclude = [".codegraph/"]
+
+# pre-start blocks inside the new worktree before post-start. A branch cut from
+# the local default branch fast-forwards to the remote's, so new work starts
+# from the latest origin. Existing branches are left alone.
+[pre-start]
+sync = "git fetch --quiet {{ remote }} {{ default_branch }} && if [ \"$(git rev-parse HEAD)\" = \"$(git rev-parse {{ default_branch }})\" ]; then git merge --ff-only --quiet {{ remote }}/{{ default_branch }}; fi"
+
+# post-start runs in the background once the new worktree exists. prune removes
+# worktrees and branches already merged into the default branch.
+[post-start]
+copy = "wt step copy-ignored"
+index = "codegraph init"
+prune = "wt step prune --yes"

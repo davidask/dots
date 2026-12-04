@@ -2,3 +2,4 @@ theme = dark:GrokNight,light:GrokDay
 cursor-style = block
 macos-option-as-alt = "right"
 font-family = JetBrainsMono Nerd Font
+

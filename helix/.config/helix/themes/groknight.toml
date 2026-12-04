@@ -1,20 +1,17 @@
-# GrokNight — Ghostty GrokNight palette as base16
-inherits = "base16_default_dark"
+# GrokNight — Grok's Night syntax is Tokyo Night; swap its blue-tinted grays for Grok's neutral ones
+inherits = "tokyonight"
 
 [palette]
-base00 = "#0a0a0a" # bg
-base01 = "#1a1a1a" # surface
-base02 = "#3c3c41" # selection
-base03 = "#6c6c6c" # comment
-base04 = "#c8c8c8" # dark fg
-base05 = "#e1e1e1" # fg
-base06 = "#e1e1e1"
-base07 = "#ffffff"
-base08 = "#f7768e" # red
-base09 = "#e0af68" # yellow
-base0A = "#ffdb8d" # bright yellow
-base0B = "#9ece6a" # green
-base0C = "#1abc9c" # cyan
-base0D = "#7aa2f7" # blue
-base0E = "#bb9af7" # magenta
-base0F = "#f7768e"
+fg = "#c8c8c8"
+fg-dark = "#b2b2b2"
+fg-gutter = "#3c3c41"
+fg-linenr = "#6c6c6c"
+fg-selected = "#383838"
+black = "#3c3c41"
+border = "#262626"
+border-highlight = "#bb9af7"
+bg = "#141414"
+bg-inlay = "#1e1e1e"
+bg-selection = "#383838"
+bg-menu = "#1e1e1e"
+bg-focus = "#262626"

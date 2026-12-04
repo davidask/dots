@@ -1,0 +1,188 @@
+#!/usr/bin/env zsh
+set -euo pipefail
+
+# bin/sync-theme - align terminal/editor themes with the current macOS appearance.
+#
+# Every target writes the resolved theme into the repo copy and the live file when
+# they are not the same file through a symlink, then runs whatever reload that tool
+# needs.
+#
+#   ./bin/sync-theme                 # every target
+#   ./bin/sync-theme helix zellij    # only those
+
+BIN_DIR="${0:A:h}"
+REPO_ROOT="${BIN_DIR}/.."
+
+# Grok Build's GrokNight/GrokDay. Every tool ships a theme file under this slug.
+DARK="groknight"
+LIGHT="grokday"
+# maki only loads its built-in themes; these are the nearest.
+DARK_MAKI="tokyonight"
+LIGHT_MAKI="ayu_light"
+
+appearance="light"
+if [[ "$(uname)" == "Darwin" ]] && defaults read -g AppleInterfaceStyle 2>/dev/null | grep -qi '^Dark$'; then
+  appearance="dark"
+fi
+
+pick() {
+  if [[ "$appearance" == "dark" ]]; then print -r -- "$1"; else print -r -- "$2"; fi
+}
+
+# Writers all take FILE KEY VALUE. bat has no key, so it ignores KEY.
+
+write_eq() { # key = "value"
+  local file="$1" key="$2" value="$3"
+  sed -E -i '' "s|^([[:space:]]*)${key}[[:space:]]*=.*|\1${key} = \"${value}\"|" "$file"
+  grep -Eq "^[[:space:]]*${key}[[:space:]]*=" "$file" || printf '%s = "%s"\n' "$key" "$value" >> "$file"
+}
+
+write_kdl() { # key "value"
+  local file="$1" key="$2" value="$3"
+  sed -E -i '' "s|^([[:space:]]*)${key}[[:space:]]+\"[^\"]+\"|\1${key} \"${value}\"|" "$file"
+  grep -Eq "^[[:space:]]*${key}[[:space:]]+\"[^\"]+\"" "$file" || printf '%s "%s"\n' "$key" "$value" >> "$file"
+}
+
+write_git() { # git config KEY VALUE
+  git config --file "$1" --replace-all "$2" "$3"
+}
+
+write_bat() { # --theme="VALUE"
+  sed -i '' "s/^--theme=.*/--theme=\"$3\"/" "$1"
+}
+
+write_json() { # key: "value" (JSON)
+  local file="$1" key="$2" value="$3" tmp
+  tmp="$(mktemp)"
+  jq --arg v "$value" ".${key} = \$v" "$file" > "$tmp" && mv "$tmp" "$file"
+}
+
+# Apply WRITER KEY VALUE to the repo copy and the live file, skipping the second
+# write when a stow symlink makes them the same file.
+each_file() {
+  local repo="$1" live="$2" writer="$3" key="$4" value="$5"
+  [[ -f "$repo" ]] && "$writer" "$repo" "$key" "$value"
+  [[ -f "$live" && ! "$live" -ef "$repo" ]] && "$writer" "$live" "$key" "$value"
+  return 0
+}
+
+run_with_timeout() { # seconds -- cmd...
+  local limit="$1"; shift
+  perl -e 'alarm shift; exec @ARGV' -- "$limit" "$@"
+}
+
+target_bat() {
+  each_file "$REPO_ROOT/bat/.config/bat/config" "$HOME/.config/bat/config" \
+    write_bat "" "$(pick "$DARK" "$LIGHT")"
+
+  # bat (and delta, which reads bat's cache) only sees custom themes after a cache build.
+  bat --list-themes 2>/dev/null | grep -qx "$DARK" || bat cache --build >/dev/null
+}
+
+target_delta() {
+  each_file "$REPO_ROOT/git/.config/git/config" "$HOME/.config/git/config" \
+    write_git delta.features "$(pick "$DARK" "$LIGHT")"
+}
+
+target_helix() {
+  each_file "$REPO_ROOT/helix/.config/helix/config.toml" "$HOME/.config/helix/config.toml" \
+    write_eq theme "$(pick "$DARK" "$LIGHT")"
+
+  # Ask running Helix instances to reload so the theme applies immediately.
+  local pid updated=0
+  for pid in $(pgrep -x hx 2>/dev/null); do
+    kill -USR1 "$pid" 2>/dev/null && updated=$((updated + 1))
+  done
+  if (( updated > 0 )); then echo "Reloaded Helix in $updated instance(s)."; fi
+}
+
+# Neovim picks GrokNight or GrokDay from 'background' (lua/plugins/colorscheme.lua), so
+# setting it switches running instances; a new one reads it from the terminal.
+target_nvim() {
+  local value; value="$(pick dark light)"
+  local server updated=0
+  for server in ${TMPDIR%/}/nvim.$USER/*/nvim.*.0(N=); do
+    run_with_timeout 2 nvim --server "$server" --remote-send "<Cmd>set background=${value}<CR>" >/dev/null 2>&1 \
+      && updated=$((updated + 1))
+  done
+  if (( updated > 0 )); then echo "Set background=${value} in $updated Neovim instance(s)."; fi
+}
+
+target_zellij() {
+  local repo="$REPO_ROOT/zellij/.config/zellij/config.kdl"
+  local live="$HOME/.config/zellij/config.kdl"
+  local f
+  for f in "$repo" "$live"; do
+    [[ -f "$f" ]] || continue
+    # zellij autogenerates this file and leaves it read-only, which breaks sed.
+    chmod u+w "$f" 2>/dev/null || true
+    write_kdl "$f" theme "$(pick "$DARK" "$LIGHT")"
+    write_kdl "$f" theme_dark "$DARK"
+    write_kdl "$f" theme_light "$LIGHT"
+  done
+
+  # Live-apply to running sessions. Bound every call so a wedged server cannot
+  # hang the sync, and skip resurrect-only sessions, which block indefinitely.
+  local action="set-light-theme"
+  [[ "$appearance" == dark ]] && action="set-dark-theme"
+  local sessions exited sess updated=0
+  if command -v zellij >/dev/null 2>&1; then
+    sessions="$(run_with_timeout 5 zellij list-sessions -s 2>/dev/null || true)"
+    exited="$(run_with_timeout 5 zellij list-sessions 2>/dev/null | sed -E 's/\x1B\[[0-9;]*m//g' || true)"
+    while IFS= read -r sess; do
+      [[ -z "$sess" ]] && continue
+      printf '%s\n' "$exited" | grep -q "^${sess} .*EXITED" && continue
+      run_with_timeout 5 env ZELLIJ_SESSION_NAME="$sess" zellij action "$action" >/dev/null 2>&1 \
+        && updated=$((updated + 1))
+    done < <(printf '%s\n' "$sessions")
+  fi
+  if (( updated > 0 )); then echo "Applied '$action' to $updated running Zellij session(s)."; fi
+}
+
+target_claude() {
+  # Claude Code has no live-reload hook for settings.json (no signal, no CLI
+  # command); an already-running session keeps its theme until the next
+  # /theme or new session, same as target_maki.
+  each_file "$REPO_ROOT/claude/.claude/settings.json" "$HOME/.claude/settings.json" \
+    write_json theme "custom:$(pick "$DARK" "$LIGHT")"
+
+  # Stow the theme files if the live dir is not already a symlink to the repo copy.
+  local repo_themes="$REPO_ROOT/claude/.claude/themes"
+  local live_themes="$HOME/.claude/themes"
+  if [[ -d "$repo_themes" && ! "$live_themes" -ef "$repo_themes" ]]; then
+    for f in "$repo_themes"/*.json; do
+      [[ -f "$f" ]] || continue
+      local name; name="${f:t}"
+      cp -f "$f" "$live_themes/$name"
+    done
+  fi
+}
+
+target_maki() {
+  local theme; theme="$(pick "$DARK_MAKI" "$LIGHT_MAKI")"
+  # Persisted state, read on the next start.
+  [[ -d "$HOME/.local/state/maki" ]] && print -r -- "$theme" > "$HOME/.local/state/maki/theme"
+  each_file "$REPO_ROOT/maki/.config/maki/init.lua" "$HOME/.config/maki/init.lua" \
+    write_eq theme "$theme"
+}
+
+# One theme file (themes/grok.json) carries both modes; cli.json picks which.
+target_opencode() {
+  each_file "$REPO_ROOT/opencode/.config/opencode/cli.json" "$HOME/.config/opencode/cli.json" \
+    write_json theme.mode "$(pick dark light)"
+}
+
+ALL=(bat delta helix nvim zellij maki opencode claude)
+
+targets=("$@")
+(( ${#targets} == 0 )) && targets=("${ALL[@]}")
+
+for name in "${targets[@]}"; do
+  fn="target_${name}"
+  if [[ "$(whence -w "$fn" 2>/dev/null)" != *function* ]]; then
+    echo "sync-theme: unknown target '$name' (known: ${ALL[*]})" >&2
+    exit 1
+  fi
+  "$fn"
+  echo "Set $name theme (macOS is ${appearance})."
+done

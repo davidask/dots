@@ -1,0 +1,12 @@
+# Permissions for the Lua files in ~/.config/maki/. Keys you do not name
+# default to granted, so the ones this plugin does not use are revoked here.
+# lua/worktrees.lua runs `git worktree list` and reads its porcelain output.
+
+min_maki_version = "0.5.0"
+
+[permissions]
+run = true
+fs_read = false
+fs_write = false
+net = false
+env = false

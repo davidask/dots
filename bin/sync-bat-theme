@@ -1,9 +1,0 @@
-#!/usr/bin/env zsh
-
-set -euo pipefail
-
-BAT_CONFIG="$HOME/.config/bat/config"
-
-# ansi inherits Ghostty's GrokDay/GrokNight palette
-sed -i '' 's/^--theme=.*/--theme="ansi"/' "$BAT_CONFIG"
-echo 'Set bat theme to ansi (inherits terminal).'

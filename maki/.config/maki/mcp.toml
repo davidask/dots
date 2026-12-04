@@ -1,0 +1,14 @@
+[mcp.github]
+url = "https://api.githubcopilot.com/mcp"
+headers = { Authorization = "Bearer ${GITHUB_TOKEN}" }
+
+[mcp.chrome-devtools]
+command = ["npx", "-y", "chrome-devtools-mcp@1.9.0"]
+environment = { CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS = "1", CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS = "1" }
+
+[mcp.codegraph]
+command = ["codegraph", "serve", "--mcp"]
+
+[mcp.linear]
+url = "https://mcp.linear.app/mcp"
+

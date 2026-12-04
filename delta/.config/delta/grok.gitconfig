@@ -1,6 +1,6 @@
-# Grok Night/Day — chrome from Ghostty palette; syntax inherits terminal (ansi)
+# Grok Night/Day — chrome from Ghostty palette; syntax from the tmThemes Grok bundles (bat/.config/bat/themes)
 [delta "groknight"]
-	blame-palette = "#0a0a0a #1a1a1a #3c3c41 #6c6c6c #c8c8c8"
+	blame-palette = "#141414 #262626 #3c3c41 #6c6c6c #c8c8c8"
 	commit-decoration-style = "#6c6c6c" bold box ul
 	dark = true
 	file-decoration-style = "#6c6c6c"
@@ -23,7 +23,7 @@
 		bold blue => syntax "#303a52", \
 		bold cyan => syntax "#2a3a38", \
 		bold yellow => syntax "#4a4030"
-	syntax-theme = ansi
+	syntax-theme = groknight
 
 [delta "grokday"]
 	blame-palette = "#f5f5f5 #e8e8e8 #b9b9be #767676 #626262"
@@ -49,4 +49,4 @@
 		bold blue => syntax "#c0cce8", \
 		bold cyan => syntax "#b8d8d0", \
 		bold yellow => syntax "#e8dcc0"
-	syntax-theme = ansi
+	syntax-theme = grokday

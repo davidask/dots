@@ -1,5 +1,15 @@
-# Never commit secrets or runtime state. The config.toml tracked below is
-# the stow source for ~/.grok/config.toml; the private key and any other
-# ~/.grok files stay untracked (they live outside this repository).
-grok/.grok/*
-!grok/.grok/config.toml
+# macOS
+.DS_Store
+
+# CodeGraph local index (per machine)
+.codegraph/
+
+# Claude per-machine permissions. These name private repos and local paths.
+**/.claude/settings.local.json
+
+# Grok auth and other private state.
+grok/.grok/
+
+# Employer skills synced from Claude. The bodies stay on this machine.
+# link-synced-claude-skills keeps the flat links in .git/info/exclude.
+agents/.config/agents/skills/synced/

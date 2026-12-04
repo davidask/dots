@@ -20,72 +20,55 @@ if [[ ! ${ZIM_HOME}/init.zsh -nt ${ZDOTDIR:-${HOME}}/.zimrc ]]; then
   source ${ZIM_HOME}/zimfw.zsh init -q
 fi
 
-# Initialize modules.
-fpath=(~/.grok/completions/zsh $fpath)
-source ${ZIM_HOME}/init.zsh
+# Grok completions must be on fpath before zim's completion module runs compinit.
+fpath=($HOME/.grok/completions/zsh $fpath)
 
-# export PATH="$HOME/.dbt-env/bin:$PATH"
+# Initialize modules.
+source ${ZIM_HOME}/init.zsh
 
 export EDITOR="hx"
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# Fork `tool init` only when that binary is newer than the cached script.
+zsh-cached-init() {
+  local bin=$1 cache=$2 src
+  shift 2
+  src=${commands[$bin]-$(whence -p "$bin")}
+  [[ -n $src ]] || return 0
+  if [[ ! -s $cache || $src -nt $cache ]]; then
+    mkdir -p -- "${cache:h}"
+    "$@" >| "$cache" || { rm -f -- "$cache"; return 1 }
+  fi
+  source "$cache"
+}
 
+zsh-cached-init fzf $HOME/.cache/zsh/fzf.zsh fzf --zsh
 eval "$(starship init zsh)"
-eval "$(direnv hook zsh)"
+zsh-cached-init direnv $HOME/.cache/zsh/direnv.zsh direnv hook zsh
 
-eval "$(fnm env --use-on-cd)"
-eval "$(zoxide init zsh)"
-if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
-
+# fnm is activated in .zshenv, which every zsh reads.
+zsh-cached-init zoxide $HOME/.cache/zsh/zoxide.zsh zoxide init zsh
 
 # bun completions
-[ -s "/Users/davidask/.bun/_bun" ] && source "/Users/davidask/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # pnpm
-export PNPM_HOME="/Users/davidask/Library/pnpm"
+export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
-export PATH="$HOME/.dbt/bin:$PATH"
 
-# bun
+export PATH="$HOME/.dbt/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
-# Added by dbt Fusion extension (ensure dbt binary dir on PATH)
-if [[ ":$PATH:" != *":/Users/davidask/.local/bin:"* ]]; then
-  export PATH=/Users/davidask/.local/bin:"$PATH"
-fi
-# Added by dbt Fusion extension
-alias dbtf=/Users/davidask/.local/bin/dbt
+# dbt Fusion extension
+alias dbtf="$HOME/.local/bin/dbt"
 
-# Automatically set THEME_MODE for OpenCode based on macOS appearance
-if [[ "$(uname)" == "Darwin" ]]; then
-  if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -qi '^Dark$'; then
-    export THEME_MODE="dark"
-  else
-    export THEME_MODE="light"
-  fi
-fi
-
-# Wrapper function to update active shell environment on toggle
-sync-appearance() {
-  command sync-appearance
-  if [[ "$(uname)" == "Darwin" ]]; then
-    if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -qi '^Dark$'; then
-      export THEME_MODE="dark"
-    else
-      export THEME_MODE="light"
-    fi
-  fi
-}
-# GitHub token for MCP servers
-if command -v gh >/dev/null 2>&1; then export GITHUB_TOKEN="$(gh auth token)"; fi
+zsh-cached-init wt $HOME/.cache/zsh/wt.zsh wt config shell init zsh
+unfunction zsh-cached-init
 
 # >>> grok installer >>>
 export PATH="$HOME/.grok/bin:$PATH"
-fpath=(~/.grok/completions/zsh $fpath)
-autoload -Uz compinit && compinit -C
 # <<< grok installer <<<

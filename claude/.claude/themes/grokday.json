@@ -1,0 +1,59 @@
+{
+  "name": "Grok Day",
+  "base": "light",
+  "overrides": {
+    "claude": "#7d4bc6",
+    "claudeShimmer": "#6c3eb2",
+    "text": "#262626",
+    "inverseText": "#f6f6f6",
+    "inactive": "#767676",
+    "inactiveShimmer": "#a5a5a5",
+    "subtle": "#c0c0c0",
+    "suggestion": "#eeeeee",
+    "permission": "#2f64d2",
+    "permissionShimmer": "#0f87a2",
+    "remember": "#a27612",
+
+    "success": "#378e23",
+    "error": "#cd3048",
+    "warning": "#c3691e",
+    "warningShimmer": "#a27612",
+    "merged": "#378e23",
+
+    "promptBorder": "#c0c0c0",
+    "promptBorderShimmer": "#767676",
+    "planMode": "#2f64d2",
+    "autoAccept": "#378e23",
+    "bashBorder": "#c3691e",
+    "ide": "#0f87a2",
+    "fastMode": "#a27612",
+    "fastModeShimmer": "#c3691e",
+
+    "diffAdded": "#d0e4cc",
+    "diffRemoved": "#f0d0d4",
+    "diffAddedDimmed": "#e2eedf",
+    "diffRemovedDimmed": "#f6e2e4",
+    "diffAddedWord": "#b8d8b0",
+    "diffRemovedWord": "#e8b0b8",
+
+    "userMessageBackground": "#eeeeee",
+    "userMessageBackgroundHover": "#e6e6e6",
+    "bashMessageBackgroundColor": "#e8dcc0",
+    "memoryBackgroundColor": "#d4c4e8",
+    "selectionBg": "#cfdcf7",
+
+    "rate_limit_fill": "#7d4bc6",
+    "rate_limit_empty": "#eeeeee",
+    "briefLabelYou": "#2f64d2",
+    "briefLabelClaude": "#7d4bc6",
+
+    "red_FOR_SUBAGENTS_ONLY": "#cd3048",
+    "blue_FOR_SUBAGENTS_ONLY": "#2f64d2",
+    "green_FOR_SUBAGENTS_ONLY": "#378e23",
+    "yellow_FOR_SUBAGENTS_ONLY": "#a27612",
+    "purple_FOR_SUBAGENTS_ONLY": "#7d4bc6",
+    "orange_FOR_SUBAGENTS_ONLY": "#c3691e",
+    "pink_FOR_SUBAGENTS_ONLY": "#8a2070",
+    "cyan_FOR_SUBAGENTS_ONLY": "#0f87a2"
+  }
+}

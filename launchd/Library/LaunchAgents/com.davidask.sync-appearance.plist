@@ -16,8 +16,8 @@
         <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     </dict>
     <key>StandardOutPath</key>
-    <string>/Users/davidask/.local/share/grok/log/sync-appearance.log</string>
+    <string>/Users/davidask/Library/Logs/sync-appearance.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/davidask/.local/share/grok/log/sync-appearance.err</string>
+    <string>/Users/davidask/Library/Logs/sync-appearance.err</string>
 </dict>
 </plist>

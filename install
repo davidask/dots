@@ -18,3 +18,6 @@ echo "Installing fzf key bindings and completions..."
 
 echo "Installing codegraph..."
 curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh
+
+echo "Installing fx..."
+curl -fsSL https://fx.sh/setup.sh | bash

@@ -1,0 +1,56 @@
+#!/usr/bin/env zsh
+
+set -euo pipefail
+REPO="${0:A:h:h}"
+SKILLS="$REPO/agents/.config/agents/skills"
+SYNCED="${HOME}/.claude/skills/synced"
+EXCLUDE="$REPO/.git/info/exclude"
+BEGIN="# BEGIN link-synced-claude-skills"
+END="# END link-synced-claude-skills"
+
+# Expose the Claude-synced skills (<uuid>/<skill>/SKILL.md) as flat links in the
+# agents package, where maki reads them. Links are local only and excluded from git.
+if [[ ! -d "$SYNCED" ]]; then
+  echo "No synced skills at $SYNCED, nothing to do." >&2
+  exit 0
+fi
+REAL_SYNCED="${SYNCED:A}"
+
+# Drop links whose synced source has disappeared.
+for link in "$SKILLS"/*(N@); do
+  target="$(readlink "$link")"
+  if [[ "$target" == synced/* && ! -e "$link" ]]; then
+    rm "$link"
+    echo "removed stale ${link:t}"
+  fi
+done
+
+names=()
+for uuid in "$REAL_SYNCED"/*(N/); do
+  for skill in "$uuid"/*(N/); do
+    [[ -f "$skill/SKILL.md" ]] || continue
+    name="${skill:t}"
+    dest="$SKILLS/$name"
+    if [[ -e "$dest" && ! -L "$dest" ]]; then
+      echo "skip $name: $dest is managed by the dotfiles" >&2
+      continue
+    fi
+    ln -sfn "synced/${uuid:t}/$name" "$dest"
+    names+=("$name")
+  done
+done
+
+# Keep the generated links out of git without touching tracked files.
+block="$BEGIN"$'\n'
+for name in "${names[@]}"; do
+  block+="/agents/.config/agents/skills/$name"$'\n'
+done
+block+="$END"
+if [[ -f "$EXCLUDE" ]]; then
+  sed -i '' "/^$BEGIN\$/,/^$END\$/d" "$EXCLUDE"
+fi
+printf '%s\n' "$block" >> "$EXCLUDE"
+
+cd "$REPO"
+stow --restow agents
+echo "linked ${#names[@]} synced skills"

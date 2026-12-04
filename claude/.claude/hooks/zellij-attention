@@ -1,0 +1,38 @@
+#!/usr/bin/env zsh
+# Marks this Claude pane's title while Claude waits for the user: `set` adds the marker, `clear`
+# removes it. The session manager lists sessions, their tabs and their pane titles, so a marked
+# pane shows which session waits.
+set -uo pipefail
+
+readonly marker="● "
+readonly zellij_timeout_seconds=2
+
+[[ -n "${ZELLIJ:-}" && -n "${ZELLIJ_PANE_ID:-}" && -n "${ZELLIJ_SESSION_NAME:-}" ]] || exit 0
+readonly pane="terminal_$ZELLIJ_PANE_ID"
+
+# A zellij client waits forever for a session it cannot find, which happens after a rename (the
+# pane keeps the old name) or when the server lives in another socket dir. Skip unless the
+# session's socket exists, and cap every call in case the server still does not answer.
+sockets=(${ZELLIJ_SOCKET_DIR:-${TMPDIR%/}/zellij-$UID}/*/"$ZELLIJ_SESSION_NAME"(N=))
+(( ${#sockets} )) || exit 0
+
+zellij_action() {
+  perl -e 'alarm shift; exec @ARGV' "$zellij_timeout_seconds" zellij action "$@"
+}
+
+title=$(zellij_action list-panes --all --json 2>/dev/null |
+  jq -r --argjson pane "$ZELLIJ_PANE_ID" \
+    '.[] | select(.is_plugin == false and .id == $pane) | .title' | head -n 1)
+
+case "${1:-}" in
+  set)
+    [[ -n "$title" && "$title" != "$marker"* ]] || exit 0
+    zellij_action rename-pane --pane-id "$pane" "$marker$title"
+    ;;
+  clear)
+    # Undoing the rename hands the title back to Claude, which keeps setting it.
+    [[ "$title" == "$marker"* ]] || exit 0
+    zellij_action undo-rename-pane --pane-id "$pane"
+    ;;
+esac
+exit 0

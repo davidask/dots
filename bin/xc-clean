@@ -7,7 +7,6 @@ set -e
 
 DRY_RUN=true
 CLEAN_ALL=false
-FORCE=false
 
 # Helper: Print usage
 usage() {
@@ -22,7 +21,7 @@ usage() {
 # Parse arguments
 while [[ "$#" -gt 0 ]]; do
     case $1 in
-        -f|--force) FORCE=true; DRY_RUN=false ;;
+        -f|--force) DRY_RUN=false ;;
         -a|--all) CLEAN_ALL=true ;;
         -h|--help) usage ;;
         *) echo "Unknown parameter: $1"; usage ;;

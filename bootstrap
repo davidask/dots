@@ -32,7 +32,7 @@ if ! command -v stow >/dev/null 2>&1; then
 fi
 
 # 4. Dotfiles
-STOW_FOLDERS="zsh,git,curl,brew,starship,ghostty,helix,zellij,swiftformat,claude,bat,delta,launchd,direnv,grok"
+STOW_FOLDERS="zsh,git,curl,brew,starship,ghostty,helix,zellij,swiftformat,bat,delta,launchd,direnv,fx,nvim,worktrunk,maki,opencode,agents,claude"
 
 stow -t "$HOME" stow
 
