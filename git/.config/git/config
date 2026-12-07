@@ -109,5 +109,15 @@
 	defaultBranch = master
 [credential]
 	helper = store
+# GitHub over HTTPS uses the gh login when gh is installed (what `gh auth setup-git`
+# adds), finding gh even when PATH lacks Homebrew; falls back to store otherwise.
+[credential "https://github.com"]
+	helper =
+	helper = "!f() { g=$(command -v gh || ls /opt/homebrew/bin/gh /usr/local/bin/gh 2>/dev/null | head -n1); [ -n \"$g\" ] && exec \"$g\" auth git-credential \"$@\"; }; f"
+	helper = store
+[credential "https://gist.github.com"]
+	helper =
+	helper = "!f() { g=$(command -v gh || ls /opt/homebrew/bin/gh /usr/local/bin/gh 2>/dev/null | head -n1); [ -n \"$g\" ] && exec \"$g\" auth git-credential \"$@\"; }; f"
+	helper = store
 [checkout]
 	defaultRemote = origin
