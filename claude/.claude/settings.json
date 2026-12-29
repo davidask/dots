@@ -44,10 +44,6 @@
           {
             "type": "command",
             "command": "codegraph prompt-hook"
-          },
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/nvim-edits"
           }
         ]
       }
