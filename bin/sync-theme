@@ -8,7 +8,7 @@ set -euo pipefail
 # needs.
 #
 #   ./bin/sync-theme                 # every target
-#   ./bin/sync-theme helix nvim      # only those
+#   ./bin/sync-theme helix           # only those
 
 BIN_DIR="${0:A:h}"
 REPO_ROOT="${BIN_DIR}/.."
@@ -60,11 +60,6 @@ each_file() {
   return 0
 }
 
-run_with_timeout() { # seconds -- cmd...
-  local limit="$1"; shift
-  perl -e 'alarm shift; exec @ARGV' -- "$limit" "$@"
-}
-
 target_bat() {
   each_file "$REPO_ROOT/bat/.config/bat/config" "$HOME/.config/bat/config" \
     write_bat "" "$(pick "$DARK" "$LIGHT")"
@@ -88,18 +83,6 @@ target_helix() {
     kill -USR1 "$pid" 2>/dev/null && updated=$((updated + 1))
   done
   if (( updated > 0 )); then echo "Reloaded Helix in $updated instance(s)."; fi
-}
-
-# Neovim picks GrokNight or GrokDay from 'background' (lua/plugins/colorscheme.lua), so
-# setting it switches running instances; a new one reads it from the terminal.
-target_nvim() {
-  local value; value="$(pick dark light)"
-  local server updated=0
-  for server in ${TMPDIR%/}/nvim.$USER/*/nvim.*.0(N=); do
-    run_with_timeout 2 nvim --server "$server" --remote-send "<Cmd>set background=${value}<CR>" >/dev/null 2>&1 \
-      && updated=$((updated + 1))
-  done
-  if (( updated > 0 )); then echo "Set background=${value} in $updated Neovim instance(s)."; fi
 }
 
 target_claude() {
@@ -135,7 +118,7 @@ target_opencode() {
     write_json theme.mode "$(pick dark light)"
 }
 
-ALL=(bat delta helix nvim maki opencode claude)
+ALL=(bat delta helix maki opencode claude)
 
 targets=("$@")
 (( ${#targets} == 0 )) && targets=("${ALL[@]}")
