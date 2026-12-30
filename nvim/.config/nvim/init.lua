@@ -77,16 +77,5 @@ require("diffview").setup({
 
 vim.api.nvim_create_user_command("BranchDiff", branch_diff, { desc = "Diff the branch against its merge base" })
 
--- Plain `nvim` in a repository starts on the branch diff.
-vim.api.nvim_create_autocmd("VimEnter", {
-  callback = function()
-    if vim.fn.argc() > 0 or not vim.fs.root(0, ".git") then
-      return
-    end
-    branch_diff()
-    vim.cmd.tabonly()
-  end,
-})
-
 vim.keymap.set("n", "<leader>gv", branch_diff, { desc = "Branch diff (Diffview)" })
 vim.keymap.set("n", "<leader>gV", "<cmd>DiffviewClose<cr>", { desc = "Close Diffview" })
